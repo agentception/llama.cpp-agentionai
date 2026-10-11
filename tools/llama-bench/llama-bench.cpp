@@ -1254,6 +1254,11 @@ struct cmd_params_instance {
         if (const char * e = getenv("LLAMA_ARG_NGRAM_ON_DISK")) {
             mparams.ple_on_disk = atoi(e) != 0;
         }
+        // qwen4exp: n-gram table from a separate GGUF (--model-ple); implies the parallel reader
+        if (const char * e = getenv("LLAMA_ARG_MODEL_PLE")) {
+            mparams.path_ple    = e;
+            mparams.ple_on_disk = true;
+        }
         mparams.main_gpu      = main_gpu;
         mparams.tensor_split  = tensor_split.data();
         mparams.no_host       = no_host;
