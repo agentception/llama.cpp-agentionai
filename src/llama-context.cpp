@@ -1506,7 +1506,9 @@ llm_graph_result * llama_context::process_ubatch(const llama_ubatch & ubatch, ll
     }
 
     if (graph_slots_enabled < 0) {
-        // default: on only when every GPU backend is Vulkan (measured there); LLAMA_GRAPH_SLOTS=1/0 forces it on/off
+        // default: on only when every GPU backend is Vulkan (measured there) and the context holds one sequence:
+        // with several sequences (llama-server slots) an MTP draft was handed invalid token ids, likely because a
+        // slot's key does not capture the ubatch's sequence layout. LLAMA_GRAPH_SLOTS=1/0 forces it on/off
         bool all_vk = false;
         for (const auto & b : backends) {
             const auto t = ggml_backend_dev_type(ggml_backend_get_device(b.get()));
@@ -1520,8 +1522,10 @@ llm_graph_result * llama_context::process_ubatch(const llama_ubatch & ubatch, ll
             all_vk = true;
         }
         const char * e = getenv("LLAMA_GRAPH_SLOTS");
-        const bool want = e != nullptr ? atoi(e) != 0 : all_vk;
+        const bool want = e != nullptr ? atoi(e) != 0 : all_vk && cparams.n_seq_max == 1;
         graph_slots_enabled = want && !cparams.pipeline_parallel && !graph_reuse_disable ? 1 : 0;
+        LLAMA_LOG_INFO("%s: graph slots %s (n_seq_max = %u%s)\n", __func__, graph_slots_enabled ? "on" : "off",
+                cparams.n_seq_max, e != nullptr ? ", LLAMA_GRAPH_SLOTS set" : "");
     }
     if (graph_slots_enabled == 1) {
         // one slot per small (n_tokens, n_outputs, graph type); larger ubatches use the main scheduler
