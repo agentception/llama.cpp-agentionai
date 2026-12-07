@@ -2,8 +2,7 @@ name: Build Actions Cache
 
 on:
   workflow_dispatch: # allows manual triggering
-  schedule:
-    - cron: '0 * * * *'
+  # schedule removed: forks run no CI (ADR 0011 in cleanup-27b)
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref && github.ref || github.run_id }}

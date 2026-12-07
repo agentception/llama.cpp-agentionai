@@ -11,9 +11,7 @@ on:
       'ggml/src/spacemit/*',
       'ggml/src/arch/loongarch/*'
     ]
-  # run once every week
-  schedule:
-    - cron: '0 0 * * 0'
+  # schedule removed: forks run no CI (ADR 0011 in cleanup-27b)
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref && github.ref || github.run_id }}
